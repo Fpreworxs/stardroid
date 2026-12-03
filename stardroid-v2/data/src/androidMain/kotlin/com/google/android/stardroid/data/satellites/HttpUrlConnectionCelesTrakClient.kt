@@ -135,8 +135,11 @@ class HttpUrlConnectionCelesTrakClient(
         private val CONNECT_TIMEOUT = 15.seconds
         private val READ_TIMEOUT = 20.seconds
 
-        /** ~2000x the expected ~1 KB payload — generous headroom, still far from unbounded. */
-        private const val MAX_BODY_CHARS = 2 * 1024 * 1024
+        /**
+         * The Starlink group is ~10,000 rows of ~230 characters (~2.3 MB) and still growing, so
+         * this leaves a few years' headroom while staying far from unbounded.
+         */
+        private const val MAX_BODY_CHARS = 8 * 1024 * 1024
 
         /** Read granularity. Comfortably larger than the whole expected payload. */
         private const val CHUNK_CHARS = 8 * 1024

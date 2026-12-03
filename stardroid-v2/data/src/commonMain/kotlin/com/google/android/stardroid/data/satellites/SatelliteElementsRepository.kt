@@ -182,7 +182,7 @@ class SatelliteElementsRepository(
     ): RefreshResult {
         val fetched = fetchTargets()
         val failure = fetched.failure
-        val body = mergedBody(fetched.bodies)
+        val body = mergedBody(fetched.bodies, keepOldRows = failure != null)
 
         // A full or failing filesystem must not escape as an exception: this runs in a background
         // worker, and either way the previous good copy is left on disk.
@@ -249,25 +249,44 @@ class SatelliteElementsRepository(
         return Fetched(bodies, null)
     }
 
+    /**
+     * A single-object body must hold that object; a group body must hold at least one element
+     * set. Either way a captive portal's HTML parses to nothing and is rejected.
+     */
     private fun holds(
         body: String,
         target: SatelliteTarget,
-    ) = Tle.parseOmmCsv(body).any { it.noradId == target.catalogNumber }
+    ): Boolean {
+        val parsed = Tle.parseOmmCsv(body)
+        val wanted = target.catalogNumber ?: return parsed.isNotEmpty()
+        return parsed.any { it.noradId == wanted }
+    }
 
     /**
-     * The fetched bodies as one CSV (one header, every data row), plus the previous cache's rows
-     * for objects that were not fetched this time, so a failure for one object does not discard
-     * the other's old elements. Null if nothing was fetched.
+     * The fetched bodies as one CSV (one header, every data row). When [keepOldRows] — a refresh
+     * that failed part-way — the previous cache's rows for objects not fetched this time are kept
+     * too, so a failing Starlink request does not discard yesterday's Starlink elements. A fully
+     * successful refresh keeps nothing old, so decayed satellites drop out. Null if nothing was
+     * fetched.
      */
-    private fun mergedBody(bodies: Map<SatelliteTarget, String>): MergedBody? {
+    private fun mergedBody(
+        bodies: Map<SatelliteTarget, String>,
+        keepOldRows: Boolean,
+    ): MergedBody? {
         if (bodies.isEmpty()) return null
-        val fetchedIds = bodies.keys.map { it.catalogNumber }.toSet()
-        val old = store.readElements()?.let { retainedRows(it, fetchedIds) }
+        val old =
+            if (keepOldRows) {
+                val fetchedIds =
+                    bodies.values
+                        .flatMap { body -> Tle.parseOmmCsv(body).map { it.noradId } }
+                        .toSet()
+                store.readElements()?.let { retainedRows(it, fetchedIds) }
+            } else {
+                null
+            }
         val parts = bodies.values.toList() + listOfNotNull(old)
         return MergedBody(mergeCsv(parts), retainedOld = old != null)
     }
-
-    private val targetIds = targets.map { it.catalogNumber }.toSet()
 
     private fun retainedRows(
         oldCsv: String,
@@ -278,7 +297,7 @@ class SatelliteElementsRepository(
         val rows =
             lines.drop(1).filter { row ->
                 Tle.parseOmmCsv("$header\n$row").firstOrNull()?.noradId
-                    ?.let { it !in fetchedIds && it in targetIds } == true
+                    ?.let { it !in fetchedIds } == true
             }
         return if (rows.isEmpty()) null else (listOf(header) + rows).joinToString("\n")
     }

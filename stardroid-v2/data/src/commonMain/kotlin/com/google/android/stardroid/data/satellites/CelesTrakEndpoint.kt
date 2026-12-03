@@ -17,7 +17,7 @@ object CelesTrakEndpoint {
     fun gpUrl(
         baseUrl: String,
         target: SatelliteTarget,
-    ) = "$baseUrl?CATNR=${target.catalogNumber}&FORMAT=CSV"
+    ) = "$baseUrl?${target.query}&FORMAT=CSV"
 
     /**
      * Descriptive, contactable and versioned, so a host can tell releases and platforms apart.

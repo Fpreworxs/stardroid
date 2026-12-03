@@ -41,6 +41,8 @@ class SatelliteElementsFlowTest {
                 when (target) {
                     SatelliteTarget.ISS -> ISS_ROW
                     SatelliteTarget.CSS -> CSS_ROW
+                    // Group targets: any non-empty body will do for these tests.
+                    SatelliteTarget.BRIGHTEST, SatelliteTarget.STARLINK -> ISS_ROW
                 }
             FetchOutcome.Success("$HEADER\n$row\n")
         }

@@ -8,7 +8,7 @@
     </entry>
     <entry>
         <key>camera_ar_enabled</key>
-        <value>false</value>
+        <value>true</value>
     </entry>
     <entry>
         <key>share_sky_enabled</key>
@@ -16,7 +16,7 @@
     </entry>
     <entry>
         <key>satellites_v2_enabled</key>
-        <value>false</value>
+        <value>true</value>
     </entry>
     <entry>
         <key>gles3_renderer_enabled</key>

@@ -51,6 +51,15 @@ android {
     // v1's scheme (app/build.gradle): the upload key signs the Play Store bundle,
     // the legacy key signs standalone APKs for distribution outside the Play Store.
     signingConfigs {
+        // Satellite-tracker fork: one fixed debug key, so every CI-built APK installs over the
+        // last one instead of each run's throwaway key forcing an uninstall. Debug-only, not a
+        // secret.
+        getByName("debug") {
+            storeFile = file("satellite-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (secrets.containsKey("upload.keystore.path")) {
             create("releasebundle") {
                 storeFile = file(secrets.getProperty("upload.keystore.path"))
@@ -70,6 +79,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs beside the store Sky Map rather than clashing with its signature.
+            applicationIdSuffix = ".satellites"
+            versionNameSuffix = "-satellites"
+        }
         release {
             val isBundleTask = gradle.startParameter.taskNames.any { it.contains("bundle") }
             signingConfig =

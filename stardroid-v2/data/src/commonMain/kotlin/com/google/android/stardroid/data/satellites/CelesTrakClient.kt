@@ -12,18 +12,44 @@ package com.google.android.stardroid.data.satellites
 import com.google.android.stardroid.astronomy.SpaceStations
 
 /**
- * One object to fetch from CelesTrak, by NORAD catalog number. "Download only what you need" is
- * part of the usage policy, so this is a closed set of the objects the app draws rather than a
- * group or free-form query.
+ * One request to CelesTrak: either a single object by NORAD catalog number, or a whole named GP
+ * group. "Download only what you need" is part of the usage policy, so this stays a closed set of
+ * what the app draws rather than a free-form query.
+ *
+ * Order matters: the repository stops at the first failed request, so the small, most-loved
+ * objects come first and a failing multi-megabyte group fetch can't cost us the ISS.
+ *
+ * Only near-Earth groups belong here. [com.google.android.stardroid.astronomy.Sgp4] deliberately
+ * rejects deep-space element sets (periods over 225 minutes: GPS, Galileo, geostationary), so
+ * fetching them would only download rows the layer then skips.
  */
 enum class SatelliteTarget(
-    val catalogNumber: Int,
+    /** The single object asked for, or null when this target is a whole [group]. */
+    val catalogNumber: Int? = null,
+    /** A CelesTrak GP group name (`GROUP=` value), or null for a single object. */
+    val group: String? = null,
 ) {
     /** The International Space Station. */
-    ISS(SpaceStations.ISS_NORAD_ID),
+    ISS(catalogNumber = SpaceStations.ISS_NORAD_ID),
 
     /** Tiangong, catalogued under its Tianhe core module. */
-    CSS(SpaceStations.TIANGONG_NORAD_ID),
+    CSS(catalogNumber = SpaceStations.TIANGONG_NORAD_ID),
+
+    /** CelesTrak's "100 (or so) brightest": the satellites a naked eye can actually pick out. */
+    BRIGHTEST(group = "visual"),
+
+    /** Every Starlink satellite, roughly ten thousand, including freshly launched "trains". */
+    STARLINK(group = "starlink"),
+    ;
+
+    init {
+        require((catalogNumber == null) != (group == null)) {
+            "$name must name exactly one of a catalog number or a group"
+        }
+    }
+
+    /** The query string for CelesTrak's gp.php, without the format. */
+    val query: String get() = catalogNumber?.let { "CATNR=$it" } ?: "GROUP=$group"
 }
 
 /**

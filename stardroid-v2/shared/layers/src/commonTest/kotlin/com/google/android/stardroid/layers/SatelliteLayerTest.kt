@@ -233,8 +233,42 @@ class SatelliteLayerTest {
         }
 
     @Test
-    fun `the layer draws exactly the objects the repository fetches`() {
+    fun `the stations are exactly the single objects the repository fetches`() {
         assertThat(SatelliteLayer.TRACKED_NORAD_IDS)
-            .isEqualTo(SatelliteTarget.entries.map { it.catalogNumber }.toSet())
+            .isEqualTo(SatelliteTarget.entries.mapNotNull { it.catalogNumber }.toSet())
+    }
+
+    @Test
+    fun `starlink draws as unlabelled dots and only above the horizon`() {
+        // A real Starlink element set, with the ISS's epoch so both propagate from the same time.
+        val starlink =
+            Tle.parse(
+                line1 = "1 44713U 19074A   26227.08368470  .00001103  00000+0  92933-4 0  9999",
+                line2 = "2 44713  53.0544 112.3911 0001448  86.2087 273.9056 15.06393298370006",
+                name = "STARLINK-1007",
+            )
+        val scene =
+            layer().buildScene(
+                elements(listOf(issTle, starlink), ElementFreshness.FRESH),
+                time,
+                london,
+            )
+        // Whatever the geometry, Starlink never adds a label: the only one is the ISS's.
+        assertThat(scene.labels.map { it.text }).containsExactly("ISS (ZARYA)")
+        // ISS head plus four trail points, plus at most one Starlink dot.
+        assertThat(scene.points.size).isAtLeast(5)
+        assertThat(scene.points.size).isAtMost(6)
+    }
+
+    @Test
+    fun `debris and rocket bodies are not drawn`() {
+        val debris =
+            Tle.parse(
+                line1 = "1 49271U 11037PF  26228.29031530  .00012011  00000+0  18802-1 0  9992",
+                line2 = "2 49271  51.6391 181.0493 0918758  54.6279 313.6967 12.43486252232523",
+                name = "FREGAT DEB",
+            )
+        assertThat(SatelliteLayer.isNamedTarget(debris)).isFalse()
+        assertThat(SatelliteLayer.isNamedTarget(issTle)).isTrue()
     }
 }

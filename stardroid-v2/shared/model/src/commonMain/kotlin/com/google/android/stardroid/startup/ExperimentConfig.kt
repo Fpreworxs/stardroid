@@ -108,10 +108,11 @@ fun interface ExperimentConfig {
             ExperimentConfig {
                 when (it) {
                     Experiment.NOTIFICATIONS -> true
-                    Experiment.CAMERA_AR -> false
+                    // Satellite-tracker fork: on, so satellites can be seen through the camera.
+                    Experiment.CAMERA_AR -> true
                     Experiment.SHARE_SKY -> false
-                    // Emergency 2.3.2: off while CelesTrak traffic is investigated (issue #1269).
-                    Experiment.SATELLITES -> false
+                    // Satellite-tracker fork: on. Upstream keeps it off pending issue #1269.
+                    Experiment.SATELLITES -> true
                     Experiment.GLES3_RENDERER -> true
                     Experiment.ANNOUNCEMENTS -> false
                 }

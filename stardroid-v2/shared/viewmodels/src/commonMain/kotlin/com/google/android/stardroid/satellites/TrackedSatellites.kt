@@ -23,7 +23,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
 /**
- * The satellites the map draws, as tap and search targets with cards attached.
+ * The named satellites the map draws (stations and bright satellites, not the Starlink fleet),
+ * as tap and search targets with cards attached.
  *
  * Positions are J2000 topocentric, matching where [SatelliteLayer] draws them. Empty when no
  * element sets are cached; one that fails to propagate is skipped.
@@ -36,7 +37,8 @@ fun trackedSatellites(
 ): List<TrackedSatellite> {
     if (elements.freshness == ElementFreshness.ABSENT) return emptyList()
     return elements.tles
-        .filter { it.noradId in SatelliteLayer.TRACKED_NORAD_IDS }
+        .distinctBy { it.noradId }
+        .filter { SatelliteLayer.isNamedTarget(it) }
         .mapNotNull { tle ->
             val state =
                 runCatching { Sgp4(tle).propagateAt(at) }.getOrNull() ?: return@mapNotNull null

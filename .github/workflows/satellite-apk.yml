@@ -1,0 +1,50 @@
+name: Satellite tracker APK
+
+# Builds the satellite-tracker fork's installable debug APK on every push to its feature branch,
+# and on demand. Download it from the run's "Artifacts" section.
+on:
+  push:
+    branches: [ 'feature/satellite-fleet' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ./stardroid-v2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        continue-on-error: true
+      - name: Build debug APK (F-Droid flavor, no Google services)
+        run: chmod +x gradlew && ./gradlew :app:assembleFdroidDebug --no-daemon
+        env:
+          ORG_GRADLE_PROJECT_org_gradle_java_home: ${{ env.JAVA_HOME }}
+      - name: Satellite unit tests
+        # Informational for now: the APK is uploaded even if a test fails.
+        continue-on-error: true
+        run: >-
+          ./gradlew --no-daemon
+          :shared:layers:testAndroidHostTest --tests '*SatelliteLayerTest*'
+          :shared:viewmodels:testAndroidHostTest --tests '*TrackedSatellites*'
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: skymap-satellites-apk
+          path: stardroid-v2/app/build/outputs/apk/fdroid/debug/*.apk
+          if-no-files-found: error
