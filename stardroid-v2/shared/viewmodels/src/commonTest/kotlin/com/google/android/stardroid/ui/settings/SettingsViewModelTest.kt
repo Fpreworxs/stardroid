@@ -54,6 +54,18 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the satellite data switch is offered and writes the consent`() =
+        testScope.runTest {
+            assertThat(viewModel.satelliteDataAvailable).isTrue()
+            viewModel.setSatelliteData(true)
+            runCurrent()
+            assertThat(settings.satelliteDataEnabledState.value).isTrue()
+            viewModel.setSatelliteData(false)
+            runCurrent()
+            assertThat(settings.satelliteDataEnabledState.value).isFalse()
+        }
+
+    @Test
     fun `the classic sensor controls follow the path that is running`() =
         testScope.runTest {
             settings.disableGyroState.value = true

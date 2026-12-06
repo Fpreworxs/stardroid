@@ -27,10 +27,10 @@ object FlavorEdges {
     const val ENABLE_ANALYTICS_DEFAULT = false
 
     /**
-     * F-Droid flags network access in its anti-features metadata and that audience expects
-     * opt-in, so satellite data defaults off here (D92).
+     * Satellite-tracker fork: on, so a fresh install downloads element sets without a hidden
+     * opt-in. Upstream defaults off here (D92); Settings has the switch to turn it off.
      */
-    const val SATELLITE_DATA_DEFAULT = false
+    const val SATELLITE_DATA_DEFAULT = true
 
     /** Label shown on the Diagnostics screen to identify this build flavor. */
     const val FLAVOR_LABEL = "F-Droid"

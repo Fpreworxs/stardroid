@@ -1,5 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:label="@string/app_name_debug"
+        tools:replace="android:label">
         <!--
           Dev harness and D19 perf-gate host (audit-2026-08 H1). Debug-only: it opens the
           catalog database, registers sensor listeners and requests location, so it must never

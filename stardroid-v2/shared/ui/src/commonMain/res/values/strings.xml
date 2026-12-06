@@ -447,6 +447,8 @@
     <string name="settings_shower_alerts_summary" translation_description="Explanation of the meteor-shower notification preference">About a dozen a year, on the evening of the peak</string>
     <string name="settings_eclipse_alerts" translation_description="Preference title: notify before a lunar or solar eclipse visible from the user\'s location">Eclipses</string>
     <string name="settings_eclipse_alerts_summary" translation_description="Explanation of the eclipse notification preference, which covers lunar and solar eclipses">Alerts before a lunar or solar eclipse you can see</string>
+    <string name="settings_satellite_data" translation_description="Preference title: allow downloading satellite orbit data from the internet">Download satellite data</string>
+    <string name="settings_satellite_data_summary" translation_description="Explanation of the satellite data download preference">Fetch satellite orbits from CelesTrak (celestrak.org) so the satellite layer can draw the ISS, Starlink and other satellites</string>
     <string name="settings_pass_alerts" translation_description="Preference title: notify shortly before a satellite passes overhead">Satellite passes</string>
     <string name="settings_pass_alerts_summary" translation_description="Explanation of the satellite-pass notification preference">A single alert before the best visible pass of the night</string>
     <string name="settings_announcements" translation_description="Preference title: occasional messages from the Sky Map team about rare sky events, shown as a notification, in the widget and when the app opens">Messages from Sky Map</string>

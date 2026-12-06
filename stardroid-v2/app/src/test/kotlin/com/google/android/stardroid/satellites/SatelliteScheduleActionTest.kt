@@ -9,6 +9,7 @@
 
 package com.google.android.stardroid.satellites
 
+import com.google.android.stardroid.data.satellites.ElementFreshness
 import com.google.common.truth.Truth.assertThat
 import kotlinx.datetime.Instant
 import org.junit.jupiter.api.Test
@@ -91,6 +92,14 @@ class SatelliteScheduleActionTest {
                         .isEqualTo(SatelliteScheduleAction.LEAVE)
                 }
             }
+        }
+    }
+
+    @Test
+    fun `only an empty cache asks for an immediate first fetch`() {
+        assertThat(satelliteNeedsFirstFetch(ElementFreshness.ABSENT)).isTrue()
+        ElementFreshness.entries.filter { it != ElementFreshness.ABSENT }.forEach {
+            assertThat(satelliteNeedsFirstFetch(it)).isFalse()
         }
     }
 }

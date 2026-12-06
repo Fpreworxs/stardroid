@@ -1,0 +1,20 @@
+<!-- Debug-build themed-icon layer: the satellite silhouette; only alpha is used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-35">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M30,48h16v12h-16z M62,48h16v12h-16z M46,45h16v18h-16z M53,38h2v7h-2z M51,36a3,3 0,1 0,6 0a3,3 0,1 0,-6 0z" />
+    </group>
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.5"
+        android:pathData="M24,54a30,12 -30,1 0,60 0a30,12 -30,1 0,-60 0z" />
+</vector>

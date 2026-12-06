@@ -13,13 +13,18 @@ import android.content.Context
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.google.android.stardroid.data.satellites.ElementFreshness
 import com.google.android.stardroid.widget.TonightWidgetReceiver
 import com.google.android.stardroid.widget.WidgetScheduler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import java.util.concurrent.TimeUnit
@@ -51,6 +56,13 @@ fun satelliteScheduleAction(
     }
 
 /**
+ * With nothing cached the layer has nothing to draw, so waiting for the periodic job's first run
+ * (up to its jitter, then the OS's own timing) leaves a new user staring at an empty sky.
+ */
+fun satelliteNeedsFirstFetch(freshness: ElementFreshness): Boolean =
+    freshness == ElementFreshness.ABSENT
+
+/**
  * Schedules the periodic CelesTrak fetch (D92).
  *
  * Mirrors [com.google.android.stardroid.widget.WidgetScheduler] — `enqueueUniquePeriodicWork`,
@@ -73,6 +85,7 @@ fun satelliteScheduleAction(
  */
 object SatelliteScheduler {
     private const val WORK_NAME = "satellite_element_refresh"
+    private const val FIRST_FETCH_WORK_NAME = "satellite_first_fetch"
 
     /** The 12-hour period from D92: comfortably inside the 2-hour policy minimum, and matching
      * the roughly daily cadence at which element sets are actually re-issued. */
@@ -109,9 +122,33 @@ object SatelliteScheduler {
         )
     }
 
+    /**
+     * One immediate fetch, for an install with no element sets at all. The worker still applies
+     * every gate and the repository's circuit breaker and two-hour floor, so this cannot storm.
+     * `KEEP` collapses repeated calls while one is pending.
+     */
+    fun ensureFirstFetch(context: Context) {
+        val request =
+            OneTimeWorkRequestBuilder<SatelliteRefreshWorker>()
+                .setConstraints(
+                    Constraints
+                        .Builder()
+                        .setRequiredNetworkType(NetworkType.CONNECTED)
+                        .build(),
+                ).build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            FIRST_FETCH_WORK_NAME,
+            ExistingWorkPolicy.KEEP,
+            request,
+        )
+    }
+
     /** Stops fetching: a gate closed (see [SatelliteFetchConditions]). */
     fun cancel(context: Context) {
-        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+        WorkManager.getInstance(context).run {
+            cancelUniqueWork(WORK_NAME)
+            cancelUniqueWork(FIRST_FETCH_WORK_NAME)
+        }
     }
 
     /** While the map is visible. */
@@ -126,7 +163,14 @@ object SatelliteScheduler {
     ) {
         conditions(context).distinctUntilChanged().collect { conditions ->
             when (satelliteScheduleAction(conditions, Clock.System.now(), userVisible)) {
-                SatelliteScheduleAction.SCHEDULE -> ensureScheduled(context)
+                SatelliteScheduleAction.SCHEDULE -> {
+                    ensureScheduled(context)
+                    val freshness =
+                        withContext(Dispatchers.IO) {
+                            satelliteEntryPoint(context).satelliteElementsRepository().freshness()
+                        }
+                    if (satelliteNeedsFirstFetch(freshness)) ensureFirstFetch(context)
+                }
                 SatelliteScheduleAction.CANCEL -> cancel(context)
                 SatelliteScheduleAction.LEAVE -> Unit
             }

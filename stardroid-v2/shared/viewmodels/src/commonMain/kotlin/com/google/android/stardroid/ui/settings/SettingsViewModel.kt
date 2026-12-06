@@ -157,6 +157,9 @@ class SettingsViewModel(
     val satelliteAlertsAvailable: Boolean =
         notificationsAvailable && experimentConfig.isEnabled(Experiment.SATELLITES)
 
+    /** Whether the satellite-data consent row shows: only when the satellites feature is on. */
+    val satelliteDataAvailable: Boolean = experimentConfig.isEnabled(Experiment.SATELLITES)
+
     /**
      * Whether to offer a choice of rendering backend at all.
      *

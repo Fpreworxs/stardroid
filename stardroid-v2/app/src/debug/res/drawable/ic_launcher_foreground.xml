@@ -1,0 +1,37 @@
+<!-- Debug-build launcher foreground: a satellite (body + solar panels) on an orbit ring. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- orbit ellipse -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeAlpha="0.7"
+        android:strokeWidth="2"
+        android:pathData="M24,54a30,12 -30,1 0,60 0a30,12 -30,1 0,-60 0z" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-35">
+        <!-- solar panels -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M30,48h16v12h-16z M62,48h16v12h-16z" />
+        <path
+            android:fillColor="#FF003B46"
+            android:pathData="M37.5,48h1v12h-1z M69.5,48h1v12h-1z" />
+        <!-- body and antenna -->
+        <path
+            android:fillColor="#FFFFC247"
+            android:pathData="M46,45h16v18h-16z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M53,38h2v7h-2z M51,36a3,3 0,1 0,6 0a3,3 0,1 0,-6 0z" />
+    </group>
+    <!-- the Earth-bound observer's star -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M82,28a1.6,1.6 0,1 0,3.2 0a1.6,1.6 0,1 0,-3.2 0z M26,80a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0z" />
+</vector>

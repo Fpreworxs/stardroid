@@ -100,6 +100,8 @@ import com.google.android.stardroid.ui.resources.settings_renderer_gles1
 import com.google.android.stardroid.ui.resources.settings_renderer_gles3
 import com.google.android.stardroid.ui.resources.settings_renderer_summary
 import com.google.android.stardroid.ui.resources.settings_reverse_magnetic_z
+import com.google.android.stardroid.ui.resources.settings_satellite_data
+import com.google.android.stardroid.ui.resources.settings_satellite_data_summary
 import com.google.android.stardroid.ui.resources.settings_section_appearance
 import com.google.android.stardroid.ui.resources.settings_section_controls
 import com.google.android.stardroid.ui.resources.settings_section_notifications
@@ -297,11 +299,20 @@ fun SettingsScreen(
                     NotificationsSection(state, viewModel)
                 }
 
-                if (viewModel.analyticsChoiceAvailable ||
+                if (viewModel.satelliteDataAvailable ||
+                    viewModel.analyticsChoiceAvailable ||
                     viewModel.announcementsAvailable ||
                     onOpenDiagnostics != null
                 ) {
                     SectionHeader(Res.string.settings_section_other)
+                }
+                if (viewModel.satelliteDataAvailable) {
+                    SwitchRow(
+                        title = stringResource(Res.string.settings_satellite_data),
+                        summary = stringResource(Res.string.settings_satellite_data_summary),
+                        checked = state.satelliteData,
+                        onCheckedChange = viewModel::setSatelliteData,
+                    )
                 }
                 if (viewModel.analyticsChoiceAvailable) {
                     SwitchRow(

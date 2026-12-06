@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug-only launcher label; the manifest overlay points android:label here so no
+         translated app_name can win. -->
+    <string name="app_name_debug" translatable="false">Sky Map Sats</string>
+</resources>
